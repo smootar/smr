@@ -84,9 +84,9 @@ independent single-select whose chosen name is written into the matching
 `[data-choice]` hidden input by `paint()` in `js/color-studio.js`.
 
 **The shingle group holds two IKO product lines inside one `data-group`.** IKO
-Dynasty (15 colors, architectural) and IKO Armourshake (4 colors, premium designer)
+Dynasty (14 colors offered here, architectural) and IKO Armourshake (4 colors, premium designer)
 sit in sibling `.swatch-line` bands, each with its own `.swatches` grid so columns
-reflow per band instead of Armourshake's four trailing Dynasty's fifteen. One group,
+reflow per band instead of Armourshake's four trailing Dynasty's fourteen. One group,
 not two, for two reasons: a customer picks **one** shingle, so the lines must be
 mutually exclusive — which a shared group gives for free — and there is only one
 "Shingle color" question on the Google Form, so the line has to travel inside that
@@ -98,23 +98,42 @@ The product line lives in **`data-name`**, not the visible label: `data-name="Dy
 is what reaches the Sheet and the summary row, and Tayton needs the line to quote
 because the two differ in price. Keep the visible label clean.
 
-Three traps:
+**Every shingle chip is a product photo** (`.swatch-chip--photo` holding an
+`<img class="swatch-photo" loading="lazy">`), served unmodified from
+`shingle-colors/` — the business supplied these files and asked that they be used
+as-is, so do not recompress or crop them in place. The one exception is Shadow
+Brown: its source is `ShowdowBrown.heic` (sic), which only Safari renders, so the
+page uses a full-quality JPEG copy, `ShowdowBrown.jpg`. Sentinel Slate was dropped
+from the offer because no photo exists for it. The files total ~22MB — the four
+PNGs are 3.4–3.8MB each for a ~100px chip — so web-sized derivatives would be the
+obvious next performance win if the owner agrees.
 
-- **Chips must set `background-color`, never the `background` shorthand.** `paint()`
-  reads `window.getComputedStyle(chip).backgroundColor` to tint the summary dot. A
-  gradient or shorthand that leaves `background-color` unset returns
-  `rgba(0, 0, 0, 0)` and the dot silently goes transparent.
-- **Shingle chips are textured, trim chips are not, and that is deliberate.**
-  `.swatch-chip::after` lays a `repeating-linear-gradient` granule striation over the
-  fill so an asphalt shingle does not read as a flat metal panel;
-  `.swatches--trim .swatch-chip::after { background-image: none; }` removes it,
-  because drip edge and accessories genuinely *are* smooth painted metal.
-- **Every hex is an eyeball approximation.** IKO publishes no hex values, and its
-  swatch photography is not licensed for reuse here — its color gallery renders via
-  AJAX and only one swatch image appears in the static HTML anyway. The values are
-  derived from the color names and IKO's own black/brown/grey group tagging. The
-  `.studio-note` under the panel says so; keep that disclaimer if you touch the
-  colors. Real swatches would come from IKO's ROOFPRO contractor portal.
+`initPhotoPreview()` in `js/color-studio.js` shows a larger view: on **hover** with a
+mouse (3× the chip, follows the chip while the page scrolls), and on **tap** for
+touch (near full width; a tap both selects and previews). It is one fixed panel on
+`<body>`, because `.studio` is `overflow: hidden` and would clip anything inside it.
+The touch panel closes on `click`, not `pointerup` — closing on pointerup drops its
+pointer-events before the click dispatches, and the click falls through and selects
+the swatch underneath.
+
+Traps:
+
+- **Chips must still set `background-color`, never the `background` shorthand.**
+  `paint()` reads `window.getComputedStyle(chip).backgroundColor` to tint the summary
+  dot; the photo is an `<img>` child, so the color underneath is what the dot gets.
+  Each photo chip's hex is that photo's measured average color. A gradient or
+  shorthand that leaves `background-color` unset returns `rgba(0, 0, 0, 0)` and the
+  dot silently goes transparent.
+- **Photo chips drop the striation; trim chips never had one.**
+  `.swatch-chip::after` lays a `repeating-linear-gradient` granule striation over a
+  flat fill; `.swatch-chip--photo::after` and `.swatches--trim .swatch-chip::after`
+  both remove it — the photo has real texture, and drip edge and accessories
+  genuinely *are* smooth painted metal.
+- **Trim hexes are still eyeball approximations.** The `.studio-note` under the panel
+  says swatches are a guide, not a color match; keep that disclaimer.
+- **`main.css` and `color-studio.js` are linked with a `?v=` query string.** Bump it
+  whenever either file changes, or returning visitors keep the cached old copy — a
+  stale `color-studio.js` is exactly how the hover preview once appeared "broken".
 
 The authoritative color lists are IKO's product pages
 (`iko.com/na/product/dynasty/`, `.../armourshake/`). Note that IKO gates its color
